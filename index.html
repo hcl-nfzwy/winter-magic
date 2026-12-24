@@ -27,7 +27,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x030817);scene.f
 const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,100);camera.position.set(0,1.25,10.5);
 scene.add(new THREE.AmbientLight(0x9db9db,1.45));const key=new THREE.PointLight(0xffd99b,70,18);key.position.set(0,4,4);scene.add(key);const cool=new THREE.PointLight(0x8bdcff,35,16);cool.position.set(-4,1,2);scene.add(cool);
 const root=new THREE.Group();scene.add(root);
-const colors=[0xffe7ad,0x9bdcff,0xff9db8,0x9ee5b0,0xd4b5ff];let palette=0,scatter=0,scatterAim=0,rotY=0,drag=false,px=0,py=0,zoom=1,photos=[],ornaments=[];let travelMode='normal',travelStart=0;let fireClock=0;
+const colors=[0xffe7ad,0x9bdcff,0xff9db8,0x9ee5b0,0xd4b5ff];let palette=0,scatter=0,scatterAim=0,rotY=0,drag=false,px=0,py=0,zoom=1,photos=[],ornaments=[],photoSequence=0;let travelMode='normal',travelStart=0;let fireClock=0;
 function mat(color,metal=0,rough=.35,em=0){return new THREE.MeshStandardMaterial({color,metalness:metal,roughness:rough,emissive:color,emissiveIntensity:em})}
 const gold=mat(0xe5b95e,.82,.22,.18),silver=mat(0xd9e8f4,.75,.2,.12),red=mat(0xa91f36,.45,.25,.08),green=mat(0x174b3a,.5,.32,.08);
 const glowMat=new THREE.PointsMaterial({color:colors[0],size:.055,transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending});
@@ -69,7 +69,10 @@ function addPhoto(img,i){
  texture.anisotropy=renderer.capabilities.getMaxAnisotropy();
  texture.needsUpdate=true;
  ball.material=new THREE.MeshStandardMaterial({map:texture,color:0xffffff,metalness:.12,roughness:.3,emissive:0x24180a,emissiveIntensity:.12});
- ball.scale.multiplyScalar(1.65);
+ // Make photo baubles large enough to recognize, and preserve that size in the animation's base scale.
+ ball.scale.setScalar(.24);
+ const animatedItem=explodeItems.find(item=>item.o===ball);
+ if(animatedItem)animatedItem.scale.copy(ball.scale);
  ball.userData.photoElement=img;
  ball.userData.photoIndex=i;
  photos.push({photoElement:img,ornamentIndex:index});
@@ -83,7 +86,7 @@ function showPhoto(i){
 document.querySelector('#closePhoto').onclick=()=>document.querySelector('#photoView').classList.remove('show');
 document.querySelector('#photoView').onclick=e=>{if(e.target.id==='photoView')document.querySelector('#photoView').classList.remove('show')};
 function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1900)}
-document.querySelector('#photoBtn').onclick=()=>document.querySelector('#photos').click();document.querySelector('#photos').onchange=e=>{[...e.target.files].forEach(f=>{const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{addPhoto(img,photos.length);URL.revokeObjectURL(url)};img.src=url});toast('照片已绑定到彩球；张开手掌爆散后，点击带照片的彩球查看')};
+document.querySelector('#photoBtn').onclick=()=>document.querySelector('#photos').click();document.querySelector('#photos').onchange=e=>{[...e.target.files].forEach(f=>{const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{addPhoto(img,photoSequence++);URL.revokeObjectURL(url)};img.src=url});toast('照片已绑定到彩球；张开手掌爆散后，点击带照片的彩球查看')};
 document.querySelector('#musicBtn').onclick=()=>document.querySelector('#music').click();document.querySelector('#music').onchange=e=>{let f=e.target.files[0];if(!f)return;const a=document.querySelector('#audio');a.src=URL.createObjectURL(f);a.play().then(()=>toast('音乐已为你响起')).catch(()=>toast('请再次点击音乐按钮播放'))};
 document.querySelector('#scatterBtn').onclick=()=>{scatterAim=1;document.querySelector('#scatterBtn').classList.add('active');document.querySelector('#gatherBtn').classList.remove('active');toast('星光散落在银河之间')};
 document.querySelector('#gatherBtn').onclick=()=>{scatterAim=0;document.querySelector('#gatherBtn').classList.add('active');document.querySelector('#scatterBtn').classList.remove('active');toast('星光正在重新汇聚')};
