@@ -54,8 +54,28 @@ const snowGeo=new THREE.BufferGeometry(),snowPos=[];for(let i=0;i<650;i++)snowPo
 // Ground glow
 const ground=new THREE.Mesh(new THREE.CircleGeometry(3,64),new THREE.MeshBasicMaterial({color:0x071827,transparent:true,opacity:.55}));ground.rotation.x=-Math.PI/2;ground.position.y=-2.23;scene.add(ground);
 // Photo globes: photos are processed locally in browser only
-function makePhotoTexture(img){const c=document.createElement('canvas');c.width=256;c.height=256;const x=c.getContext('2d');x.fillStyle='#152033';x.fillRect(0,0,256,256);let s=Math.max(256/img.width,256/img.height),w=img.width*s,h=img.height*s;x.drawImage(img,(256-w)/2,(256-h)/2,w,h);return new THREE.CanvasTexture(c)}
-function addPhoto(img,i){const tex=makePhotoTexture(img);const m=new THREE.Mesh(new THREE.SphereGeometry(.22,32,24),new THREE.MeshBasicMaterial({map:tex}));const ring=new THREE.Mesh(new THREE.TorusGeometry(.235,.018,8,40),gold);const g=new THREE.Group();g.add(m,ring);g.userData.angle=i*2.4;g.userData.phase=i*1.1;root.add(g);photos.push(g)}
+// Photo frames: full rectangular photographs with ornate gold frames, kept local in this browser
+function makePhotoTexture(img){const c=document.createElement('canvas');c.width=640;c.height=480;const x=c.getContext('2d');x.fillStyle='#101a27';x.fillRect(0,0,640,480);const s=Math.max(640/img.width,480/img.height),w=img.width*s,h=img.height*s;x.drawImage(img,(640-w)/2,(480-h)/2,w,h);return new THREE.CanvasTexture(c)}
+function addPhoto(img,i){
+ const tex=makePhotoTexture(img);tex.colorSpace=THREE.SRGBColorSpace;
+ const g=new THREE.Group();
+ const w=.92,hh=.69,depth=.055,frameMat=new THREE.MeshStandardMaterial({color:0xd8b46a,metalness:.88,roughness:.2,emissive:0x76501c,emissiveIntensity:.28});
+ const back=new THREE.Mesh(new THREE.BoxGeometry(w+.12,hh+.12,depth),new THREE.MeshStandardMaterial({color:0x4a351d,metalness:.65,roughness:.3}));g.add(back);
+ const photo=new THREE.Mesh(new THREE.PlaneGeometry(w,hh),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));photo.position.z=depth/2+.003;g.add(photo);
+ const bars=[
+  [w+.13,.055,depth+.025,0,hh/2+.055/2,0],[w+.13,.055,depth+.025,0,-hh/2-.055/2,0],
+  [.055,hh,.07,-w/2-.055/2,0,0],[.055,hh,.07,w/2+.055/2,0,0]
+ ];
+ bars.forEach(([bw,bh,bd,x,y,z])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bd),frameMat);m.position.set(x,y,z);g.add(m)});
+ // Fine inner gold fillet and four red jewel corner details
+ const inner=new THREE.Mesh(new THREE.EdgesGeometry(new THREE.PlaneGeometry(w+.035,hh+.035)),new THREE.LineBasicMaterial({color:0xffe3a0}));inner.position.z=depth/2+.012;g.add(inner);
+ const jewelMat=new THREE.MeshStandardMaterial({color:0xa82939,metalness:.55,roughness:.2,emissive:0x4a0710,emissiveIntensity:.35});
+ for(const sx of [-1,1])for(const sy of [-1,1]){const j=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),jewelMat);j.position.set(sx*(w/2+.055),sy*(hh/2+.055),.055);g.add(j);const leaf=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),frameMat);leaf.scale.set(1,.45,.5);leaf.position.set(sx*(w/2+.105),sy*(hh/2+.105),.04);g.add(leaf)}
+ // Hanging loop and small gold pendant
+ const loop=new THREE.Mesh(new THREE.TorusGeometry(.065,.009,8,24),gold);loop.position.y=hh/2+.105;loop.position.z=.02;g.add(loop);
+ const pendant=new THREE.Mesh(new THREE.SphereGeometry(.025,10,8),gold);pendant.position.set(0,-hh/2-.095,.04);g.add(pendant);
+ g.userData={angle:i*2.399,phase:i*.91,index:i};root.add(g);photos.push(g);
+}
 function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1900)}
 document.querySelector('#photoBtn').onclick=()=>document.querySelector('#photos').click();document.querySelector('#photos').onchange=e=>{[...e.target.files].forEach(f=>{const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{addPhoto(img,photos.length);URL.revokeObjectURL(url)};img.src=url});toast('照片正在变成星光相册')};
 document.querySelector('#musicBtn').onclick=()=>document.querySelector('#music').click();document.querySelector('#music').onchange=e=>{let f=e.target.files[0];if(!f)return;const a=document.querySelector('#audio');a.src=URL.createObjectURL(f);a.play().then(()=>toast('音乐已为你响起')).catch(()=>toast('请再次点击音乐按钮播放'))};
@@ -74,7 +94,7 @@ document.querySelector('#handBtn').onclick=async()=>{if(handActive){handActive=f
 function handLoop(){if(!handActive||!handTask)return;const video=document.querySelector('#handVideo');if(video.readyState>=2&&!handBusy){handBusy=true;try{const result=handTask.detectForVideo(video,performance.now());if(result.landmarks&&result.landmarks.length){const p=result.landmarks[0];let open=0;[[8,6],[12,10],[16,14],[20,18]].forEach(([tip,pip])=>{if(p[tip].y<p[pip].y)open++});const gesture=open>=3?'open':open<=1?'fist':'';if(gesture&&gesture!==lastGesture){lastGesture=gesture;if(gesture==='open'){scatterAim=1;document.querySelector('#scatterBtn').classList.add('active');document.querySelector('#gatherBtn').classList.remove('active')}else{scatterAim=0;document.querySelector('#gatherBtn').classList.add('active');document.querySelector('#scatterBtn').classList.remove('active')}}if(!gesture)lastGesture=''}}catch(e){}handBusy=false}requestAnimationFrame(handLoop)}
 document.querySelectorAll('button').forEach(b=>b.addEventListener('pointerdown',e=>e.stopPropagation()));
 const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);let t=clock.getElapsedTime();scatter+=(scatterAim-scatter)*.045;const arr=geo.attributes.position.array;for(let i=0;i<N;i++){let k=i*3;for(let j=0;j<3;j++)arr[k+j]=THREE.MathUtils.lerp(targets[k+j],explodes[k+j],scatter)}geo.attributes.position.needsUpdate=true;glowMat.size=.045+.012*Math.sin(t*2);star.rotation.y=t*.45;star.scale.setScalar(1+.045*Math.sin(t*3));starLight.intensity=10+3*Math.sin(t*2);root.rotation.y=rotY+Math.sin(t*.12)*.06;photos.forEach((g,i)=>{let a=t*.24+g.userData.angle;g.position.set(Math.cos(a)*1.8,Math.sin(t*.7+g.userData.phase)*.45,Math.sin(a)*1.8);g.rotation.y=-a+.3});const sp=snowGeo.attributes.position.array;for(let i=0;i<sp.length;i+=3){sp[i+1]-=.012+(i%5)*.0003;sp[i]+=.002*Math.sin(t+i);if(sp[i+1]<-5)sp[i+1]=7}snowGeo.attributes.position.needsUpdate=true;sky.rotation.y=t*.004;renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);let t=clock.getElapsedTime();scatter+=(scatterAim-scatter)*.045;const arr=geo.attributes.position.array;for(let i=0;i<N;i++){let k=i*3;for(let j=0;j<3;j++)arr[k+j]=THREE.MathUtils.lerp(targets[k+j],explodes[k+j],scatter)}geo.attributes.position.needsUpdate=true;glowMat.size=.045+.012*Math.sin(t*2);star.rotation.y=t*.45;star.scale.setScalar(1+.045*Math.sin(t*3));starLight.intensity=10+3*Math.sin(t*2);root.rotation.y=rotY+Math.sin(t*.12)*.06;photos.forEach((g,i)=>{let a=t*.19+g.userData.angle;g.position.set(Math.cos(a)*2.05,Math.sin(t*.55+g.userData.phase)*.28+(.35-(i%3)*.35),Math.sin(a)*1.75);g.lookAt(camera.position);g.rotateZ(Math.sin(t*.45+g.userData.phase)*.035);let s=1+.035*Math.sin(t*1.2+g.userData.phase);g.scale.setScalar(s)});const sp=snowGeo.attributes.position.array;for(let i=0;i<sp.length;i+=3){sp[i+1]-=.012+(i%5)*.0003;sp[i]+=.002*Math.sin(t+i);if(sp[i+1]<-5)sp[i+1]=7}snowGeo.attributes.position.needsUpdate=true;sky.rotation.y=t*.004;renderer.render(scene,camera)}
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(innerWidth<650){camera.position.z=11.7;root.position.x=.55;root.scale.setScalar(.86)}else{camera.position.z=10.5;root.position.x=.5;root.scale.setScalar(1)}}addEventListener('resize',resize);resize();animate();
 </script>
 </body></html>
