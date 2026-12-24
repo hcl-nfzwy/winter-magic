@@ -5,13 +5,13 @@
 <meta name="theme-color" content="#030817"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>送给你的圣诞礼物</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030817;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}.veil{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 52% 48%,transparent 20%,rgba(0,3,14,.23) 75%,rgba(0,2,10,.72))}.panel{position:fixed;z-index:3;left:clamp(18px,5vw,76px);top:50%;transform:translateY(-50%);width:min(245px,34vw);pointer-events:auto}.eyebrow{font-size:9px;letter-spacing:.28em;color:#c4b68d;margin-bottom:18px}.panel h1{font-family:"Songti SC",STSong,serif;font-size:clamp(27px,3.4vw,43px);line-height:1.42;font-weight:400;letter-spacing:.08em;margin:0 0 12px;text-shadow:0 0 22px #d9bd7555}.panel p{font-size:11px;line-height:1.9;color:#aab6c8;letter-spacing:.08em;margin:0 0 20px}.gold{border:1px solid #b99a5c;color:#f4d99a;background:linear-gradient(135deg,#4d3a1eaa,#111b29dd);padding:10px 17px;border-radius:3px;font-size:11px;letter-spacing:.12em}.themes{display:flex;gap:8px;flex-wrap:wrap;margin-top:19px;max-width:200px}.theme{width:23px;height:23px;border-radius:50%;border:1px solid #ffffff66;box-shadow:0 0 12px #fff2;cursor:pointer}.theme.active{outline:1px solid #f4d99a;outline-offset:3px}.righttop{position:fixed;right:20px;top:18px;z-index:4;display:flex;gap:8px}.small{border:1px solid #ffffff33;background:#071323bb;color:#e9d8ae;border-radius:20px;padding:8px 12px;font-size:10px;backdrop-filter:blur(10px)}.controls{position:fixed;z-index:4;left:50%;bottom:calc(env(safe-area-inset-bottom) + 17px);transform:translateX(-50%);display:flex;gap:6px;padding:7px;background:#071a18d9;border:1px solid #a5a96b44;border-radius:9px;backdrop-filter:blur(14px);white-space:nowrap}.control{min-width:61px;border:0;background:transparent;color:#b8c7b7;font-size:10px;padding:7px 8px;border-radius:5px}.control.active,.control:active{background:#66734455;color:#fff2cf}.hint{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 76px);left:0;right:0;text-align:center;color:#b5c3d080;font-size:9px;letter-spacing:.2em;pointer-events:none}.toast{position:fixed;z-index:8;left:50%;top:15%;transform:translateX(-50%);background:#081526dd;border:1px solid #d4b76a66;padding:10px 17px;border-radius:30px;color:#f4dfae;font-size:12px;opacity:0;transition:opacity .3s;pointer-events:none}.toast.show{opacity:1}.photo-view{position:fixed;z-index:10;inset:0;background:#020611ee;display:none;align-items:center;justify-content:center;backdrop-filter:blur(12px)}.photo-view.show{display:flex}.photo-view img{max-width:min(84vw,900px);max-height:78vh;object-fit:contain;border:7px solid #d9b66d;box-shadow:0 0 45px #e5bb6a88}.photo-view button{position:absolute;top:22px;right:22px;border:1px solid #d9b66d;background:#101a2c;color:#f6dfad;padding:10px 16px;border-radius:24px}input{display:none}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030817;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}#fireworks2d{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}.veil{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 52% 48%,transparent 20%,rgba(0,3,14,.23) 75%,rgba(0,2,10,.72))}.panel{position:fixed;z-index:3;left:clamp(18px,5vw,76px);top:50%;transform:translateY(-50%);width:min(245px,34vw);pointer-events:auto}.eyebrow{font-size:9px;letter-spacing:.28em;color:#c4b68d;margin-bottom:18px}.panel h1{font-family:"Songti SC",STSong,serif;font-size:clamp(27px,3.4vw,43px);line-height:1.42;font-weight:400;letter-spacing:.08em;margin:0 0 12px;text-shadow:0 0 22px #d9bd7555}.panel p{font-size:11px;line-height:1.9;color:#aab6c8;letter-spacing:.08em;margin:0 0 20px}.gold{border:1px solid #b99a5c;color:#f4d99a;background:linear-gradient(135deg,#4d3a1eaa,#111b29dd);padding:10px 17px;border-radius:3px;font-size:11px;letter-spacing:.12em}.themes{display:flex;gap:8px;flex-wrap:wrap;margin-top:19px;max-width:200px}.theme{width:23px;height:23px;border-radius:50%;border:1px solid #ffffff66;box-shadow:0 0 12px #fff2;cursor:pointer}.theme.active{outline:1px solid #f4d99a;outline-offset:3px}.righttop{position:fixed;right:20px;top:18px;z-index:4;display:flex;gap:8px}.small{border:1px solid #ffffff33;background:#071323bb;color:#e9d8ae;border-radius:20px;padding:8px 12px;font-size:10px;backdrop-filter:blur(10px)}.controls{position:fixed;z-index:4;left:50%;bottom:calc(env(safe-area-inset-bottom) + 17px);transform:translateX(-50%);display:flex;gap:6px;padding:7px;background:#071a18d9;border:1px solid #a5a96b44;border-radius:9px;backdrop-filter:blur(14px);white-space:nowrap}.control{min-width:61px;border:0;background:transparent;color:#b8c7b7;font-size:10px;padding:7px 8px;border-radius:5px}.control.active,.control:active{background:#66734455;color:#fff2cf}.hint{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 76px);left:0;right:0;text-align:center;color:#b5c3d080;font-size:9px;letter-spacing:.2em;pointer-events:none}.toast{position:fixed;z-index:8;left:50%;top:15%;transform:translateX(-50%);background:#081526dd;border:1px solid #d4b76a66;padding:10px 17px;border-radius:30px;color:#f4dfae;font-size:12px;opacity:0;transition:opacity .3s;pointer-events:none}.toast.show{opacity:1}.photo-view{position:fixed;z-index:10;inset:0;background:#020611ee;display:none;align-items:center;justify-content:center;backdrop-filter:blur(12px)}.photo-view.show{display:flex}.photo-view img{max-width:min(84vw,900px);max-height:78vh;object-fit:contain;border:7px solid #d9b66d;box-shadow:0 0 45px #e5bb6a88}.photo-view button{position:absolute;top:22px;right:22px;border:1px solid #d9b66d;background:#101a2c;color:#f6dfad;padding:10px 16px;border-radius:24px}input{display:none}
 @media(max-width:650px){.panel{top:calc(env(safe-area-inset-top) + 15px);left:17px;transform:none;width:150px}.eyebrow{font-size:7px;margin-bottom:5px}.panel h1{font-size:23px;line-height:1.25;margin-bottom:5px}.panel p{font-size:9px;line-height:1.55;margin-bottom:9px;max-width:145px}.gold{font-size:9px;padding:7px 10px}.themes{gap:7px;margin-top:12px;max-width:135px}.theme{width:19px;height:19px}.righttop{right:9px;top:calc(env(safe-area-inset-top) + 9px);gap:5px}.small{font-size:9px;padding:7px 8px}.controls{bottom:calc(env(safe-area-inset-bottom) + 12px);gap:1px;padding:5px}.control{min-width:53px;font-size:9px;padding:8px 5px}.hint{bottom:calc(env(safe-area-inset-bottom) + 65px);font-size:8px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
-<canvas id="scene"></canvas><div class="veil"></div>
+<canvas id="scene"></canvas><canvas id="fireworks2d" aria-hidden="true"></canvas><div class="veil"></div>
 <section class="panel"><div class="eyebrow">A CHRISTMAS GIFT · 2026</div><h1>送给你的<br>圣诞礼物</h1><p>愿每一颗星光，都替我说一句：<br>圣诞快乐，愿你一直被温柔环绕。</p><button class="gold" id="wish">✦ 点亮专属祝福</button><div class="themes" id="themes"><span class="theme active" data-theme="0" style="background:#f6e8bd"></span><span class="theme" data-theme="1" style="background:#9bdcff"></span><span class="theme" data-theme="2" style="background:#f5a9b9"></span><span class="theme" data-theme="3" style="background:#a6d7a5"></span><span class="theme" data-theme="4" style="background:#d8c2ff"></span></div></section>
 <div class="righttop"><button class="small" id="photoBtn">♡ 添加照片</button><button class="small" id="musicBtn">♫ 音乐</button></div>
 <div class="hint">拖动旋转 · 双指缩放 · 点击星光让它绽放</div>
@@ -20,6 +20,39 @@
 <script type="module">
 import * as THREE from 'three';
 const canvas=document.querySelector('#scene');
+const fxCanvas=document.querySelector('#fireworks2d'),fx=fxCanvas.getContext('2d');
+let fxParticles=[],fxLast=0,fxSide=0,fxLastFrame=0;
+function resizeFx(){const d=Math.min(devicePixelRatio||1,2);fxCanvas.width=Math.round(innerWidth*d);fxCanvas.height=Math.round(innerHeight*d);fxCanvas.style.width=innerWidth+'px';fxCanvas.style.height=innerHeight+'px';fx.setTransform(d,0,0,d,0,0)}
+function launchFx(x,y,power=1){
+ const hue=[42,350,195,275,145,0][Math.floor(Math.random()*6)],n=Math.round(76*power);
+ for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=(1+Math.random()*3.2)*power;fxParticles.push({x,y,px:x,py:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:0,max:48+Math.random()*34,hue:hue+(Math.random()*24-12),r:1+Math.random()*1.6})}
+}
+function fireworksFrame(now){
+ requestAnimationFrame(fireworksFrame);
+ const dt=Math.min(2,(now-fxLastFrame)/16.67||1);fxLastFrame=now;
+ const flying=typeof fingerFly!=='undefined'&&fingerFly;
+ if(now-fxLast>(flying?360:920)){
+  fxLast=now;
+  if(flying){
+   fxSide^=1;
+   const x=innerWidth*(fxSide?.13:.87),y=innerHeight*(.22+Math.random()*.48);
+   launchFx(x,y,1.12);
+   if(Math.random()>.42)launchFx(innerWidth*(fxSide?.24:.76),innerHeight*(.18+Math.random()*.28),.72);
+  }else{
+   const side=Math.random()>.5?1:0;
+   launchFx(innerWidth*(side?.22:.78),innerHeight*(.16+Math.random()*.27),.78);
+  }
+ }
+ fx.clearRect(0,0,innerWidth,innerHeight);
+ for(let i=fxParticles.length-1;i>=0;i--){
+  const p=fxParticles[i];p.px=p.x;p.py=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.045*dt;p.vx*=Math.pow(.985,dt);p.vy*=Math.pow(.985,dt);p.life+=dt;
+  const a=Math.max(0,1-p.life/p.max);
+  if(a<=0){fxParticles.splice(i,1);continue}
+  fx.save();fx.globalAlpha=a;fx.strokeStyle='hsla('+p.hue+',100%,72%,.95)';fx.lineWidth=p.r;fx.shadowBlur=12;fx.shadowColor='hsl('+p.hue+',100%,65%)';fx.beginPath();fx.moveTo(p.px,p.py);fx.lineTo(p.x,p.y);fx.stroke();fx.fillStyle='hsl('+p.hue+',100%,82%)';fx.beginPath();fx.arc(p.x,p.y,p.r*1.15,0,Math.PI*2);fx.fill();fx.restore();
+ }
+ if(fxParticles.length>1700)fxParticles.splice(0,fxParticles.length-1700);
+}
+resizeFx();addEventListener('resize',resizeFx);requestAnimationFrame(fireworksFrame);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x030817);scene.fog=new THREE.FogExp2(0x030817,.035);
