@@ -57,8 +57,22 @@ const ground=new THREE.Mesh(new THREE.CircleGeometry(3,64),new THREE.MeshBasicMa
 // Photos stay hidden inside assigned colored balls; open-palm scatter, then click a ball to view its photo.
 function addPhoto(img,i){
  const index=i%ornaments.length;
- ornaments[index].userData.photoElement=img;
- ornaments[index].userData.photoIndex=i;
+ const ball=ornaments[index];
+ ball.userData.photoElement=img;
+ ball.userData.photoIndex=i;
+ // A bright golden halo marks every ornament that contains a photo.
+ if(!ball.userData.photoHalo){
+  const halo=new THREE.Mesh(new THREE.TorusGeometry(1,.14,10,36),new THREE.MeshStandardMaterial({color:0xffe6a0,emissive:0xffbd45,emissiveIntensity:2.6,metalness:.35,roughness:.2}));
+  halo.scale.setScalar(1.28);
+  halo.rotation.x=.12;
+  ball.add(halo);
+  const glint=new THREE.PointLight(0xffd36b,1.8,.7);
+  glint.position.set(0,.04,.08);
+  ball.add(glint);
+  ball.userData.photoHalo=halo;
+ }
+ ball.material.emissive.setHex(0xffc94f);
+ ball.material.emissiveIntensity=.85;
  photos.push({photoElement:img,ornamentIndex:index});
 }
 function showPhoto(i){
@@ -111,7 +125,7 @@ function updateAmbientFireworks(t){
  }
 }
 function burstFirework(t){const arr=fireGeo.attributes.position.array;const forward=new THREE.Vector3();camera.getWorldDirection(forward);const right=new THREE.Vector3().crossVectors(forward,camera.up).normalize();const up=new THREE.Vector3().crossVectors(right,forward).normalize();const side=Math.random()<.5?-1:1;const center=camera.position.clone().addScaledVector(forward,5.5+Math.random()*2).addScaledVector(right,side*(2.7+Math.random()*1.25)).addScaledVector(up,(Math.random()-.5)*2.2);const cx=center.x,cy=center.y,cz=center.z;const hues=[0xffd36e,0xff526f,0x55dfff,0xb58aff,0x7dffbd,0xffffff];fireMat.color.setHex(hues[Math.floor(Math.random()*hues.length)]);for(let i=0;i<900;i++){arr[i*3]=cx;arr[i*3+1]=cy;arr[i*3+2]=cz;const v=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(.025+Math.random()*.065);fireVel.set([v.x,v.y,v.z],i*3)}fireGeo.attributes.position.needsUpdate=true;fireClock=t;fireMat.opacity=1}
-function animate(){requestAnimationFrame(animate);let t=clock.getElapsedTime();updateAmbientFireworks(t);scatter+=(scatterAim-scatter)*.045;const arr=geo.attributes.position.array;for(let i=0;i<N;i++){let k=i*3;for(let j=0;j<3;j++)arr[k+j]=THREE.MathUtils.lerp(targets[k+j],explodes[k+j],scatter)}geo.attributes.position.needsUpdate=true;explodeItems.forEach(({o,base,rot,scale,kick})=>{const f=THREE.MathUtils.smoothstep(scatter,.02,.98);o.position.copy(base).addScaledVector(kick,f);o.rotation.set(rot.x+kick.x*.15*f,rot.y+kick.y*.15*f,rot.z+kick.z*.15*f);o.scale.copy(scale).multiplyScalar(1-.12*f)});if(travelMode==='fingerFly'){const targetX=(.5-fingerX)*4.8;const targetY=1.25+(.5-fingerY)*3.2;const targetZ=7.2;camera.position.x+=(targetX-camera.position.x)*.075;camera.position.y+=(targetY-camera.position.y)*.075;camera.position.z+=(targetZ-camera.position.z)*.045;camera.lookAt(0,0,0)}else if(travelMode==='normal'){camera.lookAt(0,0,0)}glowMat.size=.045+.012*Math.sin(t*2);star.rotation.y=t*.45;star.scale.setScalar(1+.045*Math.sin(t*3));starLight.intensity=10+3*Math.sin(t*2);root.rotation.y=rotY+Math.sin(t*.12)*.06;const sp=snowGeo.attributes.position.array;for(let i=0;i<sp.length;i+=3){sp[i+1]-=.012+(i%5)*.0003;sp[i]+=.002*Math.sin(t+i);if(sp[i+1]<-5)sp[i+1]=7}snowGeo.attributes.position.needsUpdate=true;sky.rotation.y=t*.004;renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);let t=clock.getElapsedTime();updateAmbientFireworks(t);scatter+=(scatterAim-scatter)*.045;const arr=geo.attributes.position.array;for(let i=0;i<N;i++){let k=i*3;for(let j=0;j<3;j++)arr[k+j]=THREE.MathUtils.lerp(targets[k+j],explodes[k+j],scatter)}geo.attributes.position.needsUpdate=true;explodeItems.forEach(({o,base,rot,scale,kick})=>{const f=THREE.MathUtils.smoothstep(scatter,.02,.98);o.position.copy(base).addScaledVector(kick,f);o.rotation.set(rot.x+kick.x*.15*f,rot.y+kick.y*.15*f,rot.z+kick.z*.15*f);o.scale.copy(scale).multiplyScalar(1-.12*f)});if(travelMode==='fingerFly'){const targetX=(.5-fingerX)*5.4;const targetY=1.25+(.5-fingerY)*3.8;const targetZ=6.5;camera.position.x+=(targetX-camera.position.x)*.13;camera.position.y+=(targetY-camera.position.y)*.13;camera.position.z+=(targetZ-camera.position.z)*.085;camera.lookAt(0,0,0)}else if(travelMode==='normal'){camera.lookAt(0,0,0)}glowMat.size=.045+.012*Math.sin(t*2);star.rotation.y=t*.45;star.scale.setScalar(1+.045*Math.sin(t*3));starLight.intensity=10+3*Math.sin(t*2);root.rotation.y=rotY+Math.sin(t*.12)*.06;const sp=snowGeo.attributes.position.array;for(let i=0;i<sp.length;i+=3){sp[i+1]-=.012+(i%5)*.0003;sp[i]+=.002*Math.sin(t+i);if(sp[i+1]<-5)sp[i+1]=7}snowGeo.attributes.position.needsUpdate=true;sky.rotation.y=t*.004;renderer.render(scene,camera)}
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(innerWidth<650){camera.position.z=11.7;root.position.x=.55;root.scale.setScalar(.86)}else{camera.position.z=10.5;root.position.x=.5;root.scale.setScalar(1)}}addEventListener('resize',resize);resize();animate();
 </script>
 
