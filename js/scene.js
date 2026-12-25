@@ -17,6 +17,7 @@ export let scene;
 export let camera;
 export let renderer;
 export let composer;
+export let isMobileRenderer = false;
 export let controls;
 /** 整棵树（装饰物 + 金尘 + 照片）都挂在这个 group 上，方便整体旋转。 */
 export let mainGroup;
@@ -34,6 +35,7 @@ export function initScene() {
     camera.position.set(0, 2, CONFIG.camera.z);
 
     const isMobile = window.matchMedia?.('(pointer: coarse)').matches || Math.min(window.innerWidth, window.innerHeight) < 600;
+    isMobileRenderer = isMobile;
     renderer = new THREE.WebGLRenderer({ antialias: !isMobile, alpha: true, powerPreference: 'low-power', stencil: false, depth: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, CONFIG.render.pixelRatio));
@@ -102,7 +104,12 @@ function setupControls() {
 }
 
 function setupPostProcessing() {
-    // Bloom 在所有档位都保留：这套「香槟金辉光」是项目的整个视觉基调，
+    // 微信 iOS WebView 对多重全屏 WebGL render target 更敏感；移动端直接渲染，避免闪屏/上下文丢失。
+    if (isMobileRenderer) {
+        composer = null;
+        return;
+    }
+    // Bloom 在桌面档位保留：
     // 关掉之后画面会立刻发灰发平。它的开销主要跟分辨率走，
     // 所以低配档是靠降 pixelRatio 和粒子数来省，而不是砍掉辉光。
     const bloomPass = new UnrealBloomPass(
@@ -122,5 +129,5 @@ function onResize() {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
-    composer.setSize(window.innerWidth, window.innerHeight);
+    if (composer) composer.setSize(window.innerWidth, window.innerHeight);
 }
