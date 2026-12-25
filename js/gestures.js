@@ -32,7 +32,9 @@ let initPromise = null;
 let cameraStream = null;
 let detectionFrameId = 0;
 let lifecycleId = 0;
-const DETECTION_INTERVAL_MS = 250; // 手机约 4 FPS；保留手势控制，降低 CPU 峰值
+let lastStatusText = '';
+let lastDebugUpdateAt = 0;
+const DETECTION_INTERVAL_MS = 125; // 手机约 8 FPS，明显缩短动作识别等待
 
 /** @returns {Promise<boolean>} 手势是否成功启用 */
 export async function initGestures() {
@@ -57,7 +59,7 @@ async function startGestures() {
     try {
         stream = await navigator.mediaDevices.getUserMedia({
             audio: false,
-            video: { facingMode: 'user', width: { ideal: 192, max: 224 }, height: { ideal: 144, max: 168 }, frameRate: { ideal: 8, max: 10 } },
+            video: { facingMode: 'user', width: { ideal: 224, max: 256 }, height: { ideal: 168, max: 192 }, frameRate: { ideal: 12, max: 15 } },
         });
         if (runId !== lifecycleId || document.hidden) {
             stream.getTracks().forEach((track) => track.stop());
@@ -104,9 +106,11 @@ async function startGestures() {
         lastVideoTime = -1;
         consecutiveErrors = 0;
         lastDetectionAt = 0;
+        lastStatusText = '';
+        lastDebugUpdateAt = 0;
         if (video.readyState >= 2) predictWebcam(runId);
         else video.addEventListener('loadeddata', () => predictWebcam(runId), { once: true });
-        setStatus('摄像头已开启，伸手试试');
+        showStatus('摄像头已开启，伸手试试');
         return true;
     } catch (err) {
         console.warn('[tree] 手势模型加载失败，仅鼠标模式可用', err);
@@ -121,6 +125,12 @@ async function startGestures() {
 function disableWebcamUI(message) {
     const wrapper = document.getElementById('webcam-wrapper');
     if (wrapper) wrapper.style.display = 'none';
+    showStatus(message);
+}
+
+function showStatus(message) {
+    if (message === lastStatusText) return;
+    lastStatusText = message;
     setStatus(message);
 }
 
@@ -141,7 +151,7 @@ function predictWebcam(runId = lifecycleId) {
         // 偶发一帧失败无所谓，下一帧再来；连续失败才值得提醒
         if (++consecutiveErrors === ERROR_LIMIT) {
             console.warn(`[tree] 手势识别连续 ${ERROR_LIMIT} 帧出错，已降级为鼠标操作`, err);
-            setStatus('手势识别异常 · 鼠标仍可操作');
+            showStatus('手势识别异常 · 鼠标仍可操作');
         }
         return;
     }
@@ -156,8 +166,7 @@ function predictWebcam(runId = lifecycleId) {
 function processGestures(result) {
     if (!result.landmarks?.length) {
         STATE.hand.detected = false;
-        setStatus('未检测到手');
-        setDebug('—');
+        showStatus('未检测到手');
         return;
     }
 
@@ -174,13 +183,20 @@ function processGestures(result) {
         return;
     }
 
+    const wasDetected = STATE.hand.detected;
     STATE.hand.detected = true;
 
-    // 取负号做镜像：预览画面用 CSS scaleX(-1) 翻转过（照镜子的直觉），
-    // 而 MediaPipe 给的是未翻转的原始坐标。不翻的话，用户看着预览里手往右移，
-    // 树却往反方向转 —— 画面和操作对不上。
-    STATE.hand.x = -(middleMCP.x - 0.5) * 2;
-    STATE.hand.y = (middleMCP.y - 0.5) * 2;
+    // 取负号做镜像；首次检测直接跟随，后续轻度平滑以减少抖动但不拖慢响应。
+    const targetX = -(middleMCP.x - 0.5) * 2;
+    const targetY = (middleMCP.y - 0.5) * 2;
+    const smoothing = 0.65;
+    if (!wasDetected) {
+        STATE.hand.x = targetX;
+        STATE.hand.y = targetY;
+    } else {
+        STATE.hand.x += (targetX - STATE.hand.x) * smoothing;
+        STATE.hand.y += (targetY - STATE.hand.y) * smoothing;
+    }
 
     const tips = [lm[8], lm[12], lm[16], lm[20]];
     const avgTipDist =
@@ -189,9 +205,11 @@ function processGestures(result) {
     const extensionRatio = avgTipDist / handSize;
     const pinchRatio = Math.hypot(lm[4].x - lm[8].x, lm[4].y - lm[8].y) / handSize;
 
-    setDebug(
-        `size ${handSize.toFixed(3)} · ext ${extensionRatio.toFixed(2)} · pinch ${pinchRatio.toFixed(2)}`
-    );
+    const now = performance.now();
+    if (now - lastDebugUpdateAt > 400) {
+        setDebug(`size ${handSize.toFixed(3)} · ext ${extensionRatio.toFixed(2)} · pinch ${pinchRatio.toFixed(2)}`);
+        lastDebugUpdateAt = now;
+    }
 
     const g = CONFIG.gestures;
 
@@ -212,7 +230,7 @@ function processGestures(result) {
         STATE.focusTarget = null;
     }
 
-    setStatus(MODE_LABEL[STATE.mode] ?? STATE.mode);
+    showStatus(MODE_LABEL[STATE.mode] ?? STATE.mode);
 }
 
 // 页面进入后台或切换标签时立即释放摄像头和模型，防止 iOS WebView 累积占用内存。
@@ -233,6 +251,8 @@ function releaseGestureResources() {
     lastVideoTime = -1;
     lastDetectionAt = 0;
     consecutiveErrors = 0;
+    lastStatusText = '';
+    lastDebugUpdateAt = 0;
     STATE.hand.detected = false;
 }
 
