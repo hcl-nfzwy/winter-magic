@@ -38,7 +38,7 @@ function setPlayer(url){
 }
 export function initSharing(){
  const pick=document.getElementById('music-input');
- pick.addEventListener('change',()=>{musicFile=pick.files?.[0]||null;document.getElementById('music-name').textContent=musicFile?'已选择：'+musicFile.name:'尚未选择音乐';});
+ pick.addEventListener('change',()=>{musicFile=pick.files?.[0]||null;document.getElementById('music-name').textContent=musicFile?'已选择：'+musicFile.name:'尚未选择音乐';if(musicFile)setPlayer(URL.createObjectURL(musicFile));});
  document.getElementById('music-pick').addEventListener('click',()=>pick.click());
  document.getElementById('share-btn').addEventListener('click',createShare);
  const id=new URLSearchParams(location.search).get('share');
