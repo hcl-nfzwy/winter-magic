@@ -36,7 +36,7 @@ const rings=[ring(2.25,.018,0x8fdfff,.65,.04),ring(2.72,.009,0xd7b56c,.7,.025),r
 const base=new THREE.Mesh(new THREE.CircleGeometry(2.28,100),new THREE.MeshBasicMaterial({color:0x3188b7,transparent:true,opacity:.10,side:THREE.DoubleSide}));base.rotation.x=-Math.PI/2;base.position.y=-.02;root.add(base);
 const starCount=1700,sg=new THREE.BufferGeometry(),sp=new Float32Array(starCount*3),sc=new Float32Array(starCount*3);
 for(let i=0;i<starCount;i++){sp[i*3]=rand(-18,18);sp[i*3+1]=rand(-9,13);sp[i*3+2]=rand(-17,-3);const c=Math.random()>.82?new THREE.Color('#f5d99a'):new THREE.Color('#91b7dc');sc[i*3]=c.r;sc[i*3+1]=c.g;sc[i*3+2]=c.b}
-sg.setAttribute('position',new THREE.BufferAttribute(sp,3));sg.setAttribute('color',new THREE.BufferAttribute(sc,3));scene.add(new THREE.Points(sg,new THREE.PointsMaterial({size:.035,vertexColors:true,transparent:true,opacity:.85,sizeAttenuation:true})));
+sg.setAttribute('position',new THREE.BufferAttribute(sp,3));sg.setAttribute('color',new THREE.BufferAttribute(sc,3));const stars=new THREE.Points(sg,new THREE.PointsMaterial({size:.035,vertexColors:true,transparent:true,opacity:.85,sizeAttenuation:true}));scene.add(stars);
 const snowN=800,snowP=new Float32Array(snowN*3),snowV=[];for(let i=0;i<snowN;i++){snowP[i*3]=rand(-9,9);snowP[i*3+1]=rand(-5,9);snowP[i*3+2]=rand(-8,5);snowV.push(rand(.15,.65))}
 const snowG=new THREE.BufferGeometry();snowG.setAttribute('position',new THREE.BufferAttribute(snowP,3));const snow=new THREE.Points(snowG,new THREE.PointsMaterial({color:0xb9d9f2,size:.025,transparent:true,opacity:.58}));scene.add(snow);
 let start=performance.now(),last=0,drag=false,lastX=0,rotTarget=0;function reset(){start=performance.now();document.querySelector('#copy').classList.remove('show')}
