@@ -59,6 +59,14 @@
                 <button class="upload-btn" id="save-btn" type="button">Save Image</button>
                 <button class="upload-btn" id="help-btn" type="button">Controls</button>
             </div>
+            <div class="btn-group">
+                <button class="upload-btn" id="music-pick" type="button">选择音乐</button>
+                <button class="upload-btn" id="music-toggle" type="button" hidden>▶ 播放音乐</button>
+            </div>
+            <div class="btn-group"><button class="upload-btn" id="share-btn" type="button">↗ 生成分享链接</button></div>
+            <input type="file" id="music-input" accept="audio/*" hidden>
+            <small id="music-name" class="hint-text">尚未选择音乐</small>
+            <small id="share-status" class="hint-text"></small>
             <p class="hint-text">
                 拖拽旋转 · 滚轮缩放<br>
                 H 隐藏界面 · T 聚成树 · S 散开 · D 调试
