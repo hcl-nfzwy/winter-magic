@@ -1,4 +1,4 @@
-import { getSelectedPhotoFiles, clearSelectedPhotoFiles, loadSharedPhoto } from './photos.js';
+import { getSelectedPhotoFiles, clearSelectedPhotoFiles, loadSharedPhoto } from './photos.js?v=starblue1225';
 
 const BUCKET='christmas-media';
 const SUPABASE_URL='https://xrcglrzrnobgjrxosvrh.supabase.co';
