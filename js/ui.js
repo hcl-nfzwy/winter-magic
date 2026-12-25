@@ -5,6 +5,7 @@ import { STATE } from './config.js';
 import { handleImageUpload } from './photos.js';
 import { saveImage } from './capture.js';
 import { isDemoMode } from './demo.js';
+import { initSharing } from './share.js';
 
 const SEEN_KEY = 'grand-luxury-tree:onboarded';
 
@@ -21,6 +22,7 @@ export function initUI() {
     document.getElementById('folder-input').addEventListener('change', handleImageUpload);
     document.getElementById('save-btn').addEventListener('click', onSave);
     document.getElementById('help-btn').addEventListener('click', () => toggleOnboarding(true));
+    initSharing();
     document.getElementById('onboarding-close').addEventListener('click', () => toggleOnboarding(false));
 
     window.addEventListener('keydown', onKeyDown);
