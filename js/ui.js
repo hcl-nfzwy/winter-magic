@@ -1,11 +1,11 @@
 /**
  * 界面：加载遮罩、上传按钮、首次引导、保存图片、快捷键、状态条。
  */
-import { STATE } from './config.js';
-import { handleImageUpload } from './photos.js';
-import { saveImage } from './capture.js';
-import { isDemoMode } from './demo.js';
-import { initSharing } from './share.js';
+import { STATE } from './config.js?v=starblue1225';
+import { handleImageUpload } from './photos.js?v=starblue1225';
+import { saveImage } from './capture.js?v=starblue1225';
+import { isDemoMode } from './demo.js?v=starblue1225';
+import { initSharing } from './share.js?v=starblue1225';
 
 const SEEN_KEY = 'grand-luxury-tree:onboarded';
 
