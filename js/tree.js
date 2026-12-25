@@ -32,17 +32,17 @@ export function createTree() {
             color: CONFIG.colors.champagneGold,
             metalness: 1.0, roughness: 0.1,
             envMapIntensity: 2.0,
-            emissive: 0x443300, emissiveIntensity: 0.3,
+            emissive: 0x123d88, emissiveIntensity: 0.55,
         }),
         green: new THREE.MeshStandardMaterial({
             color: CONFIG.colors.deepGreen,
             metalness: 0.2, roughness: 0.8,
-            emissive: 0x002200, emissiveIntensity: 0.2,
+            emissive: 0x061b55, emissiveIntensity: 0.5,
         }),
         red: new THREE.MeshPhysicalMaterial({
             color: CONFIG.colors.accentRed,
             metalness: 0.3, roughness: 0.2, clearcoat: 1.0,
-            emissive: 0x330000,
+            emissive: 0x182caa,
         }),
         cane: new THREE.MeshStandardMaterial({ map: createCaneTexture(), roughness: 0.4 }),
     };
@@ -142,8 +142,8 @@ function createStar() {
     geometry.center();
 
     const material = new THREE.MeshStandardMaterial({
-        color: 0xffdd88,
-        emissive: 0xffaa00, emissiveIntensity: 1.0,
+        color: 0xb9eaff,
+        emissive: 0x48baff, emissiveIntensity: 1.35,
         metalness: 1.0, roughness: 0,
     });
 
@@ -158,7 +158,7 @@ export function createDust() {
     if (!count) return;
 
     const geometry = new THREE.TetrahedronGeometry(0.08, 0);
-    const material = new THREE.MeshBasicMaterial({ color: 0xffeebb, transparent: true, opacity: 0.8 });
+    const material = new THREE.MeshBasicMaterial({ color: 0x9edfff, transparent: true, opacity: 0.85 });
     const instanced = makeInstancedMesh(geometry, material, count);
 
     for (let i = 0; i < count; i++) {
