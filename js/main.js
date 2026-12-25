@@ -1,16 +1,16 @@
 /**
  * 入口：按顺序搭好场景，先跑起渲染循环，再去后台加载手势模型。
  */
-import { CONFIG, STATE, applyQuality } from './config.js';
-import { initScene, composer, renderer, scene, camera, controls, mainGroup, clock, isMobileRenderer } from './scene.js';
-import { createTree, createDust, updateStar } from './tree.js';
-import { createSnow, updateSnow } from './snow.js';
-import { initPhotos, loadInitialPhotos } from './photos.js';
-import { updateParticles } from './particle.js';
-import { initGestures } from './gestures.js';
-import { initUI, hideLoader, setStatus } from './ui.js';
-import { initDemo, isDemoMode, updateDemo } from './demo.js';
-import { particleSystem } from './particle.js';
+import { CONFIG, STATE, applyQuality } from './config.js?v=starblue1225';
+import { initScene, composer, renderer, scene, camera, controls, mainGroup, clock, isMobileRenderer } from './scene.js?v=starblue1225';
+import { createTree, createDust, updateStar } from './tree.js?v=starblue1225';
+import { createSnow, updateSnow } from './snow.js?v=starblue1225';
+import { initPhotos, loadInitialPhotos } from './photos.js?v=starblue1225';
+import { updateParticles } from './particle.js?v=starblue1225';
+import { initGestures } from './gestures.js?v=starblue1225';
+import { initUI, hideLoader, setStatus } from './ui.js?v=starblue1225';
+import { initDemo, isDemoMode, updateDemo } from './demo.js?v=starblue1225';
+import { particleSystem } from './particle.js?v=starblue1225';
 
 function boot() {
     const tier = applyQuality();
