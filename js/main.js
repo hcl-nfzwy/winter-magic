@@ -3,8 +3,8 @@
  */
 import { CONFIG, STATE, applyQuality } from './config.js?v=starblue1225';
 import { initScene, composer, renderer, scene, camera, controls, mainGroup, clock, isMobileRenderer } from './scene.js?v=starblue1225';
-import { createTree, createDust, updateStar } from './tree.js?v=starblue1225';
-import { createSnow, updateSnow } from './snow.js?v=starblue1225';
+import { createTree, createDust, updateStar } from './tree.js?v=dreamstar1225';
+import { createSnow, updateSnow } from './snow.js?v=dreamstar1225';
 import { initPhotos, loadInitialPhotos } from './photos.js?v=starblue1225';
 import { updateParticles } from './particle.js?v=starblue1225';
 import { initGestures } from './gestures.js?v=starblue1225';
