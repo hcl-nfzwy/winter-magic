@@ -66,6 +66,7 @@ function pickRandomPhoto() {
 
 let lastMobileFrameAt = 0;
 function animate() {
+    if (document.hidden) return;
     requestAnimationFrame(animate);
     // 手机端限制在约 30 FPS，为摄像头与 MediaPipe 留出 CPU 余量。
     if (isMobileRenderer) {
@@ -111,5 +112,22 @@ function updateRotation(dt) {
     mainGroup.rotation.y = STATE.rotation.y;
     mainGroup.rotation.x = STATE.rotation.x;
 }
+
+// 页面切到后台时暂停整套 3D 帧循环，回到前台再恢复；不改变前台画质。
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+        lastMobileFrameAt = 0;
+        animate();
+    }
+});
+
+window.addEventListener('tree-gesture-paused', () => {
+    const cameraButton = document.getElementById('camera-btn');
+    if (cameraButton) {
+        cameraButton.disabled = false;
+        cameraButton.textContent = '重新开启手势控制';
+    }
+    setStatus('页面切换后摄像头已释放 · 点击重新开启手势');
+});
 
 boot();
