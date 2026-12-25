@@ -26,6 +26,11 @@ const FRAME_MAT = new THREE.MeshStandardMaterial({
 });
 
 let layoutQueued = false;
+const selectedPhotoFiles = [];
+
+export function getSelectedPhotoFiles() { return [...selectedPhotoFiles]; }
+export function clearSelectedPhotoFiles() { selectedPhotoFiles.length = 0; }
+export function loadSharedPhoto(url) { return loadPhoto(url); }
 
 export function initPhotos() {
     mainGroup.add(photoMeshGroup);
@@ -168,6 +173,7 @@ export function handleImageUpload(event) {
     event.target.value = '';
 
     if (!files.length) return;
+    selectedPhotoFiles.push(...files);
 
     const room = CONFIG.photos.maxCount - photoCount();
     if (room <= 0) {
