@@ -55,8 +55,7 @@ export function initScene() {
 }
 
 function setupEnvironment() {
-    // 移动端跳过启动时的 PMREM 环境贴图烘焙，避免首次进入时 GPU 长时间阻塞。
-    if (isMobileRenderer) return;
+    // 保留原版环境反射：金色金属与红色漆面需要它才能呈现原来的高光质感。
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
