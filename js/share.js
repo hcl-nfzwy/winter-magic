@@ -1,24 +1,13 @@
 import { getSelectedPhotoFiles, clearSelectedPhotoFiles, loadSharedPhoto } from './photos.js';
 
 const BUCKET='christmas-media';
-const KEY_URL='christmas-share-project-url';
-const KEY_PUBLIC='christmas-share-publishable-key';
+const SUPABASE_URL='https://xrcglrzrnobgjrxosvrh.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_SBYb3HFsNxyqOI4LjYm9gw_IHkGVIGM';
 let musicFile=null;
 let player=null;
 
 function credentials(){
- let url=localStorage.getItem(KEY_URL)||'';
- let key=localStorage.getItem(KEY_PUBLIC)||'';
- if(!url||!key){
-  url=prompt('首次使用请输入 Supabase Project URL（https://xxxx.supabase.co）',url||'');
-  if(!url)return null;
-  key=prompt('请输入 Supabase Publishable Key',key||'');
-  if(!key)return null;
-  url=url.trim().replace(/\/rest\/v1\/?$/,'').replace(/\/+$/,'');
-  if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)||!key.startsWith('sb_publishable_')){alert('Project URL 或 Publishable Key 格式不正确');return null}
-  localStorage.setItem(KEY_URL,url);localStorage.setItem(KEY_PUBLIC,key);
- }
- return {url,key};
+ return {url:SUPABASE_URL,key:SUPABASE_PUBLISHABLE_KEY};
 }
 async function uploadFile(cfg,path,file){
  const res=await fetch(cfg.url+'/storage/v1/object/'+BUCKET+'/'+path,{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+cfg.key,'Content-Type':file.type||'application/octet-stream','x-upsert':'false'},body:file});
