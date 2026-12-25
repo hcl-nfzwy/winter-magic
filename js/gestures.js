@@ -32,35 +32,51 @@ let consecutiveErrors = 0;
 export async function initGestures() {
     video = document.getElementById('webcam');
 
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+        disableWebcamUI('浏览器不支持摄像头 · 请用 Safari/Chrome 打开，鼠标仍可操作');
+        return false;
+    }
+
+    // 必须在用户点击按钮后立即请求摄像头；不要先 await 模型下载，
+    // 否则 iOS Safari 可能丢失用户手势上下文并拒绝摄像头请求。
+    let stream;
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+        });
+        video.srcObject = stream;
+        video.muted = true;
+        video.playsInline = true;
+        await video.play();
+    } catch (err) {
+        console.warn('[tree] 摄像头不可用', err);
+        const message = err?.name === 'NotAllowedError'
+            ? '摄像头权限未允许 · 请在浏览器设置中开启'
+            : err?.name === 'NotReadableError'
+                ? '摄像头正被其他应用占用'
+                : '摄像头启动失败 · 鼠标仍可操作';
+        disableWebcamUI(message);
+        return false;
+    }
+
     try {
         const vision = await FilesetResolver.forVisionTasks(WASM_PATH);
+        // 移动设备优先使用 CPU，避免部分 iPhone WebKit 的 GPU delegate 崩溃。
         handLandmarker = await HandLandmarker.createFromOptions(vision, {
-            baseOptions: { modelAssetPath: MODEL_PATH, delegate: 'GPU' },
+            baseOptions: { modelAssetPath: MODEL_PATH, delegate: 'CPU' },
             runningMode: 'VIDEO',
             numHands: 1,
         });
-    } catch (err) {
-        console.warn('[tree] 手势模型加载失败，仅鼠标模式可用', err);
-        disableWebcamUI('手势模型加载失败 · 鼠标仍可操作');
-        return false;
-    }
-
-    if (!navigator.mediaDevices?.getUserMedia) {
-        disableWebcamUI('此浏览器不支持摄像头 · 鼠标仍可操作');
-        return false;
-    }
-
-    try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-            video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } },
-        });
-        video.srcObject = stream;
         video.addEventListener('loadeddata', predictWebcam, { once: true });
+        if (video.readyState >= 2) predictWebcam();
         setStatus('摄像头已开启，伸手试试');
         return true;
     } catch (err) {
-        console.warn('[tree] 摄像头不可用', err);
-        disableWebcamUI('摄像头不可用 · 鼠标仍可操作');
+        console.warn('[tree] 手势模型加载失败，仅鼠标模式可用', err);
+        stream.getTracks().forEach((track) => track.stop());
+        video.srcObject = null;
+        disableWebcamUI('手势模型加载失败 · 鼠标仍可操作');
         return false;
     }
 }
