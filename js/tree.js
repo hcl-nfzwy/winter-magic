@@ -6,10 +6,10 @@
  * 这是中低端设备能跑满帧的关键。
  */
 import * as THREE from 'three';
-import { CONFIG } from './config.js?v=starblue1225';
-import { mainGroup, camera, clock } from './scene.js?v=starblue1225';
-import { Particle, particleSystem, registerInstancedMesh } from './particle.js?v=starblue1225';
-import { createCaneTexture } from './utils.js?v=starblue1225';
+import { CONFIG } from './config.js?v=aurora1225';
+import { mainGroup, camera, clock } from './scene.js?v=aurora1225';
+import { Particle, particleSystem, registerInstancedMesh } from './particle.js?v=aurora1225';
+import { createCaneTexture } from './utils.js?v=aurora1225';
 
 let star = null;
 
@@ -29,20 +29,20 @@ export function createTree() {
 
     const mat = {
         gold: new THREE.MeshStandardMaterial({
-            color: 0xffd27a, // 香槟金高光，打破单一蓝色
+            color: 0xffd28a, // 香槟金高光
             metalness: 1.0, roughness: 0.1,
             envMapIntensity: 2.0,
-            emissive: 0x6b3d16, emissiveIntensity: 0.42,
+            emissive: 0x9b4c25, emissiveIntensity: 0.55,
         }),
         green: new THREE.MeshStandardMaterial({
-            color: 0x164f9c, // 宝石蓝
+            color: 0x174c86, // 深海宝石蓝
             metalness: 0.2, roughness: 0.8,
-            emissive: 0x082b72, emissiveIntensity: 0.62,
+            emissive: 0x123b85, emissiveIntensity: 0.72,
         }),
         red: new THREE.MeshPhysicalMaterial({
-            color: 0xb66cff, // 星云紫
+            color: 0x9870ff, // 星云紫
             metalness: 0.3, roughness: 0.2, clearcoat: 1.0,
-            emissive: 0x5420a8,
+            emissive: 0x6736c5,
         }),
         cane: new THREE.MeshStandardMaterial({ map: createCaneTexture(), roughness: 0.4 }),
     };
@@ -142,8 +142,8 @@ function createStar() {
     geometry.center();
 
     const material = new THREE.MeshStandardMaterial({
-        color: 0xffe7a6,
-        emissive: 0xffb84d, emissiveIntensity: 1.65,
+        color: 0xffe8bd,
+        emissive: 0xffb85c, emissiveIntensity: 2.0,
         metalness: 1.0, roughness: 0,
     });
 
@@ -158,7 +158,7 @@ export function createDust() {
     if (!count) return;
 
     const geometry = new THREE.TetrahedronGeometry(0.08, 0);
-    const material = new THREE.MeshBasicMaterial({ color: 0xb9d9ff, transparent: true, opacity: 0.85 });
+    const material = new THREE.MeshBasicMaterial({ color: 0xd9c9ff, transparent: true, opacity: 0.9 });
     const instanced = makeInstancedMesh(geometry, material, count);
 
     for (let i = 0; i < count; i++) {
