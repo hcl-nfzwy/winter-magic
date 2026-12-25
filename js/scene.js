@@ -29,7 +29,7 @@ export function initScene() {
 
     scene = new THREE.Scene();
     scene.background = new THREE.Color(CONFIG.colors.bg);
-    scene.fog = new THREE.FogExp2(CONFIG.colors.fog, 0.015);
+    scene.fog = new THREE.FogExp2(CONFIG.colors.fog, 0.010);
 
     camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 1000);
     camera.position.set(0, 2, CONFIG.camera.z);
@@ -62,24 +62,24 @@ function setupEnvironment() {
 }
 
 function setupLights() {
-    scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+    scene.add(new THREE.AmbientLight(0x9fcfff, 0.72));
 
-    const innerLight = new THREE.PointLight(0xffaa00, 2, 20);
+    const innerLight = new THREE.PointLight(0x4b9dff, 2.6, 24);
     innerLight.position.set(0, 5, 0);
     mainGroup.add(innerLight);
 
-    const spotGold = new THREE.SpotLight(0xffcc66, 1200);
+    const spotGold = new THREE.SpotLight(0x8ccfff, 1050);
     spotGold.position.set(30, 40, 40);
     spotGold.angle = 0.5;
     spotGold.penumbra = 0.5;
     scene.add(spotGold);
 
     // 蓝色背光，营造月光感
-    const spotBlue = new THREE.SpotLight(0x6688ff, 800);
+    const spotBlue = new THREE.SpotLight(0x405dff, 1000);
     spotBlue.position.set(-30, 20, -30);
     scene.add(spotBlue);
 
-    const fill = new THREE.DirectionalLight(0xffeebb, 0.8);
+    const fill = new THREE.DirectionalLight(0xc7e8ff, 0.95);
     fill.position.set(0, 0, 50);
     scene.add(fill);
 }
