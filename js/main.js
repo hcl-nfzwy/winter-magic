@@ -2,7 +2,7 @@
  * 入口：按顺序搭好场景，先跑起渲染循环，再去后台加载手势模型。
  */
 import { CONFIG, STATE, applyQuality } from './config.js';
-import { initScene, composer, controls, mainGroup, clock } from './scene.js';
+import { initScene, composer, renderer, scene, camera, controls, mainGroup, clock } from './scene.js';
 import { createTree, createDust, updateStar } from './tree.js';
 import { createSnow, updateSnow } from './snow.js';
 import { initPhotos, loadInitialPhotos } from './photos.js';
@@ -82,7 +82,8 @@ function animate() {
     updateStar();
 
     controls.update();
-    composer.render();
+    if (composer) composer.render();
+    else renderer.render(scene, camera);
 }
 
 /** 手势散开时由手的位置驱动旋转，否则缓慢自转。 */
