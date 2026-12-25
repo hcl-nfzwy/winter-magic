@@ -30,7 +30,9 @@ let consecutiveErrors = 0;
 let lastDetectionAt = 0;
 let initPromise = null;
 let cameraStream = null;
-const DETECTION_INTERVAL_MS = 200; // 手机约 5 FPS，避免与 3D 渲染争抢 CPU
+let detectionFrameId = 0;
+let lifecycleId = 0;
+const DETECTION_INTERVAL_MS = 250; // 手机约 4 FPS；保留手势控制，降低 CPU 峰值
 
 /** @returns {Promise<boolean>} 手势是否成功启用 */
 export async function initGestures() {
@@ -41,6 +43,7 @@ export async function initGestures() {
 }
 
 async function startGestures() {
+    const runId = ++lifecycleId;
     video = document.getElementById('webcam');
 
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
@@ -54,13 +57,23 @@ async function startGestures() {
     try {
         stream = await navigator.mediaDevices.getUserMedia({
             audio: false,
-            video: { facingMode: 'user', width: { ideal: 256, max: 320 }, height: { ideal: 192, max: 240 }, frameRate: { ideal: 10, max: 12 } },
+            video: { facingMode: 'user', width: { ideal: 192, max: 224 }, height: { ideal: 144, max: 168 }, frameRate: { ideal: 8, max: 10 } },
         });
+        if (runId !== lifecycleId || document.hidden) {
+            stream.getTracks().forEach((track) => track.stop());
+            return false;
+        }
         cameraStream = stream;
         video.srcObject = stream;
         video.muted = true;
         video.playsInline = true;
         await video.play();
+        if (runId !== lifecycleId || document.hidden) {
+            stream.getTracks().forEach((track) => track.stop());
+            if (cameraStream === stream) cameraStream = null;
+            if (video.srcObject === stream) video.srcObject = null;
+            return false;
+        }
     } catch (err) {
         console.warn('[tree] 摄像头不可用', err);
         const message = err?.name === 'NotAllowedError'
@@ -75,13 +88,24 @@ async function startGestures() {
     try {
         const vision = await FilesetResolver.forVisionTasks(WASM_PATH);
         // 移动设备优先使用 CPU，避免部分 iPhone WebKit 的 GPU delegate 崩溃。
-        handLandmarker = await HandLandmarker.createFromOptions(vision, {
+        const landmarker = await HandLandmarker.createFromOptions(vision, {
             baseOptions: { modelAssetPath: MODEL_PATH, delegate: 'CPU' },
             runningMode: 'VIDEO',
             numHands: 1,
         });
-        video.addEventListener('loadeddata', predictWebcam, { once: true });
-        if (video.readyState >= 2) predictWebcam();
+        if (runId !== lifecycleId || document.hidden) {
+            landmarker.close();
+            stream.getTracks().forEach((track) => track.stop());
+            if (cameraStream === stream) cameraStream = null;
+            if (video.srcObject === stream) video.srcObject = null;
+            return false;
+        }
+        handLandmarker = landmarker;
+        lastVideoTime = -1;
+        consecutiveErrors = 0;
+        lastDetectionAt = 0;
+        if (video.readyState >= 2) predictWebcam(runId);
+        else video.addEventListener('loadeddata', () => predictWebcam(runId), { once: true });
         setStatus('摄像头已开启，伸手试试');
         return true;
     } catch (err) {
@@ -100,10 +124,10 @@ function disableWebcamUI(message) {
     setStatus(message);
 }
 
-function predictWebcam() {
-    if (!handLandmarker || document.hidden) return;
-    // 循环仅在模型有效且页面可见时运行，切后台释放资源后不再空转。
-    requestAnimationFrame(predictWebcam);
+function predictWebcam(runId = lifecycleId) {
+    if (runId !== lifecycleId || !handLandmarker || document.hidden || !video) return;
+    // 只保留一个识别帧循环；页面隐藏或释放资源时通过 lifecycleId 使旧循环失效。
+    detectionFrameId = requestAnimationFrame(() => predictWebcam(runId));
 
     if (video.currentTime === lastVideoTime) return;
     const now = performance.now();
@@ -192,12 +216,29 @@ function processGestures(result) {
 }
 
 // 页面进入后台或切换标签时立即释放摄像头和模型，防止 iOS WebView 累积占用内存。
+function releaseGestureResources() {
+    lifecycleId++;
+    if (detectionFrameId) cancelAnimationFrame(detectionFrameId);
+    detectionFrameId = 0;
+    if (cameraStream) cameraStream.getTracks().forEach((track) => track.stop());
+    cameraStream = null;
+    if (video) {
+        video.pause();
+        video.srcObject = null;
+    }
+    if (handLandmarker) {
+        handLandmarker.close();
+        handLandmarker = null;
+    }
+    lastVideoTime = -1;
+    lastDetectionAt = 0;
+    consecutiveErrors = 0;
+    STATE.hand.detected = false;
+}
+
 document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
-        if (cameraStream) cameraStream.getTracks().forEach((track) => track.stop());
-        cameraStream = null;
-        if (video) video.srcObject = null;
-        if (handLandmarker) { handLandmarker.close(); handLandmarker = null; }
-        STATE.hand.detected = false;
+        releaseGestureResources();
+        window.dispatchEvent(new CustomEvent('tree-gesture-paused'));
     }
 });
