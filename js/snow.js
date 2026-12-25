@@ -11,6 +11,7 @@ const RESET_BELOW = -30;
 const RESET_TO = 30;
 
 let snowSystem = null;
+let activeSnowCount = 0;
 /**
  * 每片雪花的下落速度与摆动幅度。
  * 原来这些值被塞进了名为 `userData` 的 BufferAttribute —— 着色器根本用不到，
@@ -20,7 +21,8 @@ let fallSpeeds = null;
 let swayAmounts = null;
 
 export function createSnow() {
-    const count = CONFIG.particles.snowCount;
+    const count = Math.round(CONFIG.particles.snowCount * 1.3); // 增加约 30% 飘雪，手机端仍控制在温和范围
+    activeSnowCount = count;
     const positions = new Float32Array(count * 3);
     fallSpeeds = new Float32Array(count);
     swayAmounts = new Float32Array(count);
@@ -38,11 +40,11 @@ export function createSnow() {
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
 
     const material = new THREE.PointsMaterial({
-        color: 0xc8eaff,
-        size: 0.4,
+        color: 0xe8f5ff,
+        size: 0.62,
         map: createSnowflakeTexture(),
         transparent: true,
-        opacity: 0.8,
+        opacity: 0.92,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
     });
@@ -58,7 +60,7 @@ export function updateSnow(dt) {
     const positions = snowSystem.geometry.attributes.position.array;
     const t = clock.elapsedTime;
 
-    for (let i = 0; i < CONFIG.particles.snowCount; i++) {
+    for (let i = 0; i < activeSnowCount; i++) {
         // 乘 dt：原实现每帧固定位移，144Hz 屏幕上雪会下得比 60Hz 快一倍多
         positions[i * 3 + 1] -= fallSpeeds[i] * dt;
         positions[i * 3] += Math.sin(t * 2 + i) * swayAmounts[i] * dt;
