@@ -106,11 +106,6 @@ function setupControls() {
 }
 
 function setupPostProcessing() {
-    // 微信 iOS WebView 对多重全屏 WebGL render target 更敏感；移动端直接渲染，避免闪屏/上下文丢失。
-    if (isMobileRenderer) {
-        composer = null;
-        return;
-    }
     // Bloom 在桌面档位保留：
     // 关掉之后画面会立刻发灰发平。它的开销主要跟分辨率走，
     // 所以低配档是靠降 pixelRatio 和粒子数来省，而不是砍掉辉光。
