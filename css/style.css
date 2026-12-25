@@ -368,6 +368,7 @@ input[type='file'] {
 @media (max-width: 720px) {
     #mobile-menu-toggle {
         display: flex;
+        pointer-events: auto;
         position: fixed;
         right: 14px;
         bottom: 14px;
