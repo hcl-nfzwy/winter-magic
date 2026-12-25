@@ -55,6 +55,8 @@ export function initScene() {
 }
 
 function setupEnvironment() {
+    // 移动端跳过启动时的 PMREM 环境贴图烘焙，避免首次进入时 GPU 长时间阻塞。
+    if (isMobileRenderer) return;
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
