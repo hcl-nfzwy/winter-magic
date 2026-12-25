@@ -28,10 +28,19 @@ let video = null;
 let lastVideoTime = -1;
 let consecutiveErrors = 0;
 let lastDetectionAt = 0;
-const DETECTION_INTERVAL_MS = 125; // 约 8 FPS，降低 iPhone CPU/内存压力
+let initPromise = null;
+let cameraStream = null;
+const DETECTION_INTERVAL_MS = 200; // 手机约 5 FPS，避免与 3D 渲染争抢 CPU
 
 /** @returns {Promise<boolean>} 手势是否成功启用 */
 export async function initGestures() {
+    if (handLandmarker && cameraStream) return true;
+    if (initPromise) return initPromise;
+    initPromise = startGestures();
+    try { return await initPromise; } finally { initPromise = null; }
+}
+
+async function startGestures() {
     video = document.getElementById('webcam');
 
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
@@ -45,8 +54,9 @@ export async function initGestures() {
     try {
         stream = await navigator.mediaDevices.getUserMedia({
             audio: false,
-            video: { facingMode: 'user', width: { ideal: 320, max: 640 }, height: { ideal: 240, max: 480 }, frameRate: { ideal: 15, max: 20 } },
+            video: { facingMode: 'user', width: { ideal: 256, max: 320 }, height: { ideal: 192, max: 240 }, frameRate: { ideal: 10, max: 12 } },
         });
+        cameraStream = stream;
         video.srcObject = stream;
         video.muted = true;
         video.playsInline = true;
@@ -77,6 +87,7 @@ export async function initGestures() {
     } catch (err) {
         console.warn('[tree] 手势模型加载失败，仅鼠标模式可用', err);
         stream.getTracks().forEach((track) => track.stop());
+        cameraStream = null;
         video.srcObject = null;
         disableWebcamUI('手势模型加载失败 · 鼠标仍可操作');
         return false;
@@ -179,3 +190,14 @@ function processGestures(result) {
 
     setStatus(MODE_LABEL[STATE.mode] ?? STATE.mode);
 }
+
+// 页面进入后台或切换标签时立即释放摄像头和模型，防止 iOS WebView 累积占用内存。
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+        if (cameraStream) cameraStream.getTracks().forEach((track) => track.stop());
+        cameraStream = null;
+        if (video) video.srcObject = null;
+        if (handLandmarker) { handLandmarker.close(); handLandmarker = null; }
+        STATE.hand.detected = false;
+    }
+});
