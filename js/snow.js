@@ -2,9 +2,9 @@
  * 飘雪。挂在 scene 而非 mainGroup 上，所以树旋转时雪不会跟着转。
  */
 import * as THREE from 'three';
-import { CONFIG } from './config.js?v=starblue1225';
-import { scene, clock } from './scene.js?v=starblue1225';
-import { createSnowflakeTexture } from './utils.js?v=starblue1225';
+import { CONFIG } from './config.js?v=aurora1225';
+import { scene, clock } from './scene.js?v=aurora1225';
+import { createSnowflakeTexture } from './utils.js?v=aurora1225';
 
 const AREA = { x: 100, y: 60, z: 60 };
 const RESET_BELOW = -30;
@@ -21,7 +21,7 @@ let fallSpeeds = null;
 let swayAmounts = null;
 
 export function createSnow() {
-    const count = Math.round(CONFIG.particles.snowCount * 1.3); // 增加约 30% 飘雪，手机端仍控制在温和范围
+    const count = Math.round(CONFIG.particles.snowCount * 1.5); // 增加约 30% 飘雪，手机端仍控制在温和范围
     activeSnowCount = count;
     const positions = new Float32Array(count * 3);
     fallSpeeds = new Float32Array(count);
@@ -40,11 +40,11 @@ export function createSnow() {
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
 
     const material = new THREE.PointsMaterial({
-        color: 0xe8f5ff,
-        size: 0.62,
+        color: 0xf0eaff,
+        size: 0.78,
         map: createSnowflakeTexture(),
         transparent: true,
-        opacity: 0.92,
+        opacity: 0.96,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
     });
