@@ -65,9 +65,19 @@ function pickRandomPhoto() {
 }
 
 let lastMobileFrameAt = 0;
+let animationFrameId = 0;
 function animate() {
-    if (document.hidden) return;
-    requestAnimationFrame(animate);
+    // 同一时刻只允许一个待执行帧；避免从后台恢复时产生重复渲染循环。
+    if (document.hidden || animationFrameId) return;
+    animationFrameId = requestAnimationFrame(() => {
+        animationFrameId = 0;
+        if (document.hidden) return;
+        renderFrame();
+        animate();
+    });
+}
+
+function renderFrame() {
     // 手机端限制在约 30 FPS，为摄像头与 MediaPipe 留出 CPU 余量。
     if (isMobileRenderer) {
         const now = performance.now();
