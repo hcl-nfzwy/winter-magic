@@ -48,6 +48,9 @@ export function photoCount() {
  * manifest.json：文件不存在就静默回退到示例图。
  */
 export async function loadInitialPhotos() {
+    // 分享页会从 Supabase 加载用户自己的照片；不要同时下载示例图，避免重复占用内存。
+    if (new URLSearchParams(location.search).has('share')) return;
+
     const local = await readManifest();
 
     if (local.length) {
