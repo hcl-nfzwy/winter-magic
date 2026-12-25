@@ -2,7 +2,7 @@
 body {
     margin: 0;
     overflow: hidden;
-    background: radial-gradient(ellipse at 50% 38%, #102d62 0%, #071a3c 48%, #020817 100%);
+    background: radial-gradient(ellipse at 50% 38%, #183d78 0%, #091b42 48%, #01040e 100%);
     background-color: #020817;
     font-family: 'Times New Roman', serif;
 }
@@ -68,13 +68,13 @@ body {
 }
 
 h1 {
-    color: #d9f1ff;
+    color: #fff0cf;
     font-size: clamp(28px, 6vw, 56px);
     margin: 0;
     font-weight: 400;
     letter-spacing: 6px;
-    text-shadow: 0 0 18px rgba(111, 190, 255, 0.85), 0 0 50px rgba(65, 133, 255, 0.55);
-    background: linear-gradient(to bottom, #ffffff, #8fdcff 55%, #879dff);
+    text-shadow: 0 0 18px rgba(255, 196, 105, 0.85), 0 0 50px rgba(93, 143, 255, 0.7);
+    background: linear-gradient(to bottom, #fff9e9, #ffd27a 55%, #a9baff);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -104,8 +104,8 @@ h1 {
 
 .upload-btn {
     background: rgba(20, 20, 20, 0.6);
-    border: 1px solid rgba(112, 190, 255, 0.4);
-    color: #8fdcff;
+    border: 1px solid rgba(255, 198, 112, 0.48);
+    color: #ffd27a;
     padding: 10px 20px;
     cursor: pointer;
     text-transform: uppercase;
@@ -121,9 +121,9 @@ h1 {
 
 .upload-btn:hover,
 .upload-btn:focus-within {
-    background: #8fdcff;
+    background: #ffd27a;
     color: #000;
-    box-shadow: 0 0 20px rgba(112, 190, 255, 0.5);
+    box-shadow: 0 0 20px rgba(255, 190, 90, 0.55);
 }
 
 .hint-text {
