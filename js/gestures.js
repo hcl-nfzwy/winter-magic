@@ -27,6 +27,8 @@ let handLandmarker = null;
 let video = null;
 let lastVideoTime = -1;
 let consecutiveErrors = 0;
+let lastDetectionAt = 0;
+const DETECTION_INTERVAL_MS = 125; // 约 8 FPS，降低 iPhone CPU/内存压力
 
 /** @returns {Promise<boolean>} 手势是否成功启用 */
 export async function initGestures() {
@@ -43,7 +45,7 @@ export async function initGestures() {
     try {
         stream = await navigator.mediaDevices.getUserMedia({
             audio: false,
-            video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+            video: { facingMode: 'user', width: { ideal: 320, max: 640 }, height: { ideal: 240, max: 480 }, frameRate: { ideal: 15, max: 20 } },
         });
         video.srcObject = stream;
         video.muted = true;
@@ -93,6 +95,9 @@ function predictWebcam() {
     requestAnimationFrame(predictWebcam);
 
     if (!handLandmarker || video.currentTime === lastVideoTime) return;
+    const now = performance.now();
+    if (now - lastDetectionAt < DETECTION_INTERVAL_MS) return;
+    lastDetectionAt = now;
     lastVideoTime = video.currentTime;
 
     try {
