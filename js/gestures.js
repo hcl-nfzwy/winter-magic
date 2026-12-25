@@ -34,7 +34,7 @@ let detectionFrameId = 0;
 let lifecycleId = 0;
 let lastStatusText = '';
 let lastDebugUpdateAt = 0;
-const DETECTION_INTERVAL_MS = 125; // 手机约 8 FPS，明显缩短动作识别等待
+const DETECTION_INTERVAL_MS = 80; // 手机约 12 FPS，进一步缩短手势识别等待
 
 /** @returns {Promise<boolean>} 手势是否成功启用 */
 export async function initGestures() {
@@ -189,7 +189,7 @@ function processGestures(result) {
     // 取负号做镜像；首次检测直接跟随，后续轻度平滑以减少抖动但不拖慢响应。
     const targetX = -(middleMCP.x - 0.5) * 2;
     const targetY = (middleMCP.y - 0.5) * 2;
-    const smoothing = 0.65;
+    const smoothing = 0.85;
     if (!wasDetected) {
         STATE.hand.x = targetX;
         STATE.hand.y = targetY;
