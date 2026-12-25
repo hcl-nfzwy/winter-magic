@@ -38,10 +38,14 @@ function boot() {
 
     if (isDemoMode()) return;
 
-    setStatus('正在加载手势模型…');
-    initGestures().then((ok) => {
-        if (ok) return;
-        console.info('[tree] 手势不可用，可用鼠标拖拽旋转、滚轮缩放，T / S 切换形态');
+    const cameraButton = document.getElementById('camera-btn');
+    cameraButton?.addEventListener('click', async () => {
+        cameraButton.disabled = true;
+        cameraButton.textContent = '正在启动摄像头…';
+        const ok = await initGestures();
+        cameraButton.textContent = ok ? '手势控制已开启' : '重新开启手势控制';
+        cameraButton.disabled = false;
+        if (!ok) console.info('[tree] 手势不可用，可继续用鼠标/触摸拖拽控制');
     });
 }
 
