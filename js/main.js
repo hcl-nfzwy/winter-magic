@@ -2,7 +2,7 @@
  * 入口：按顺序搭好场景，先跑起渲染循环，再去后台加载手势模型。
  */
 import { CONFIG, STATE, applyQuality } from './config.js';
-import { initScene, composer, renderer, scene, camera, controls, mainGroup, clock } from './scene.js';
+import { initScene, composer, renderer, scene, camera, controls, mainGroup, clock, isMobileRenderer } from './scene.js';
 import { createTree, createDust, updateStar } from './tree.js';
 import { createSnow, updateSnow } from './snow.js';
 import { initPhotos, loadInitialPhotos } from './photos.js';
@@ -64,8 +64,15 @@ function pickRandomPhoto() {
     return photos.length ? photos[Math.floor(Math.random() * photos.length)].mesh : null;
 }
 
+let lastMobileFrameAt = 0;
 function animate() {
     requestAnimationFrame(animate);
+    // 手机端限制在约 30 FPS，为摄像头与 MediaPipe 留出 CPU 余量。
+    if (isMobileRenderer) {
+        const now = performance.now();
+        if (now - lastMobileFrameAt < 33) return;
+        lastMobileFrameAt = now;
+    }
 
     const dt = Math.min(clock.getDelta(), 0.1); // 切回标签页时 dt 会很大，钳一下防止粒子瞬移
 
