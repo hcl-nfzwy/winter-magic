@@ -101,11 +101,11 @@ function disableWebcamUI(message) {
 }
 
 function predictWebcam() {
-    // rAF 必须排在最前：一旦 detectForVideo 抛错（video 尚未就绪、GPU 上下文
-    // 丢失、ROI 异常），循环就再也排不上队，手势会在余下的整个会话里静默失效。
+    if (!handLandmarker || document.hidden) return;
+    // 循环仅在模型有效且页面可见时运行，切后台释放资源后不再空转。
     requestAnimationFrame(predictWebcam);
 
-    if (!handLandmarker || video.currentTime === lastVideoTime) return;
+    if (video.currentTime === lastVideoTime) return;
     const now = performance.now();
     if (now - lastDetectionAt < DETECTION_INTERVAL_MS) return;
     lastDetectionAt = now;
