@@ -20,7 +20,7 @@ export const CONFIG = {
     quality: {
         high:   { count: 1500, dustCount: 2000, snowCount: 1000, pixelRatio: 2 },
         medium: { count: 1000, dustCount: 1200, snowCount: 600,  pixelRatio: 1.5 },
-        low:    { count: 280,  dustCount: 140,  snowCount: 90,   pixelRatio: 0.65 },
+        low:    { count: 420,  dustCount: 300,  snowCount: 180,  pixelRatio: 0.75 },
     },
 
     particles: {
