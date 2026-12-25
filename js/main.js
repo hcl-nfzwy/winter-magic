@@ -29,6 +29,15 @@ function boot() {
     initPhotos();
     initUI();
 
+    // 手机上默认收起上传/音乐等按钮，避免遮挡 3D 圣诞树。
+    const uiLayer = document.getElementById('ui-layer');
+    const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+    mobileMenuToggle?.addEventListener('click', () => {
+        const isOpen = uiLayer.classList.toggle('mobile-controls-open');
+        mobileMenuToggle.textContent = isOpen ? '✕ 收起' : '☰ 操作';
+        mobileMenuToggle.setAttribute('aria-expanded', String(isOpen));
+    });
+
     // 关键：先让画面动起来再做别的。
     // 旧版本要 await 完 MediaPipe 才调 animate()，模型下载失败就是一片永久黑屏。
     animate();
