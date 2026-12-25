@@ -20,7 +20,7 @@ export const CONFIG = {
     quality: {
         high:   { count: 1500, dustCount: 2000, snowCount: 1000, pixelRatio: 2 },
         medium: { count: 1000, dustCount: 1200, snowCount: 600,  pixelRatio: 1.5 },
-        low:    { count: 420,  dustCount: 300,  snowCount: 180,  pixelRatio: 0.75 },
+        low:    { count: 280,  dustCount: 140,  snowCount: 90,   pixelRatio: 0.65 },
     },
 
     particles: {
@@ -106,7 +106,7 @@ function detectTier() {
     const cores = navigator.hardwareConcurrency || 4;
     const narrow = Math.min(window.innerWidth, window.innerHeight) < 500;
 
-    if (isTouch && (narrow || cores <= 4)) return 'low';
-    if (isTouch || cores <= 4) return 'medium';
+    if (isTouch) return 'low';
+    if (cores <= 4) return 'medium';
     return 'high';
 }
